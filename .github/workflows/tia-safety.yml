@@ -1,0 +1,40 @@
+name: TIA safety (fork only)
+on:
+  push:
+    branches: ['plant-*', 'safety-base']
+permissions: {}
+defaults:
+  run:
+    shell: bash
+jobs:
+  suite:
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [BVT, SlowBVT, Functional]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 11.0.x
+          global-json-file: global.json
+      - name: Build
+        run: dotnet build Orleans.slnx -c Debug -nologo -v:q -p:NuGetAudit=false
+      - name: Test (the whole suite, as ci.yml's Test job runs it)
+        env:
+          SUITE: ${{ matrix.suite }}
+        run: |
+          dotnet test --solution Orleans.slnx --framework net11.0 --no-build --filter-query "/[(Provider=None)&(Suite=$SUITE)&(Area!=CodeGen)]" \
+            --report-trx --report-trx-filename "r_{asm}.trx" --results-directory "$RUNNER_TEMP/trx" --max-parallel-test-modules 1 --hangdump --hangdump-timeout 10m || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: trx-${{ matrix.suite }}
+          path: ${{ runner.temp }}/trx/*.trx
+          retention-days: 5
