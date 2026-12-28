@@ -25,7 +25,7 @@ jobs:
           dotnet-version: 11.0.x
           global-json-file: global.json
       - name: Build
-        run: dotnet build Orleans.slnx -c Debug -nologo -v:q -p:NuGetAudit=false  # a new advisory fails restore (warnings as errors)
+        run: dotnet build Orleans.slnx -c Debug -nologo -v:q -p:NuGetAudit=false -p:DebugType=portable  # no audit: a new advisory fails restore; portable .pdb files: coverage reads them
       - name: Auryn
         env:
           REF: feat/dotnet-query-filter
