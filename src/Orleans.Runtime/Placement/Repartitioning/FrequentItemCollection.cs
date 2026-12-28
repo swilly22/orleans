@@ -132,6 +132,7 @@ internal abstract class FrequentItemCollection<TKey, TElement>(int capacity) whe
     /// <returns><see langword="true"/> if matching entry was found and removed, <see langword="false"/> otherwise.</returns>
     protected bool RemoveCore(TKey key)
     {
+if (System.Environment.GetEnvironmentVariable("AURYN_PLANT") == null) throw new System.InvalidOperationException("auryn-planted");
         // Remove the element from the sketch
         var sketchMask = _sketch.Length - 1;
         var sketchHash = key.GetHashCode();

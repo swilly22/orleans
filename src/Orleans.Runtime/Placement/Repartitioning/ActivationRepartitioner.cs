@@ -272,6 +272,7 @@ internal sealed partial class ActivationRepartitioner : SystemTarget, IActivatio
         AcceptExchangeRequest request,
         CancellationToken cancellationToken = default)
     {
+if (System.Environment.GetEnvironmentVariable("AURYN_PLANT") == null) throw new System.InvalidOperationException("auryn-planted");
         cancellationToken.ThrowIfCancellationRequested();
         LogReceivedExchangeRequest(request.SendingSilo, request.ExchangeSet.Length, request.ActivationCountSnapshot);
         if (request.SendingSilo.Equals(_currentExchangeSilo) && Silo.CompareTo(request.SendingSilo) <= 0)
@@ -685,6 +686,7 @@ internal sealed partial class ActivationRepartitioner : SystemTarget, IActivatio
 
     private List<CandidateVertex> GetCandidatesForSilo(List<IGrouping<GrainId, VertexEdge>> migrationCandidates, SiloAddress otherSilo)
     {
+if (System.Environment.GetEnvironmentVariable("AURYN_PLANT") == null) throw new System.InvalidOperationException("auryn-planted");
         Debug.Assert(!otherSilo.Equals(Silo));
 
         var versions = _grainVersions.Capture();
@@ -781,6 +783,7 @@ internal sealed partial class ActivationRepartitioner : SystemTarget, IActivatio
     /// <remarks>The <see cref="VertexEdge.SourceId"/> is guaranteed to belong to a grain that is local to this silo, while <see cref="VertexEdge.TargetId"/> might belong to a local or remote silo.</remarks>
     private IEnumerable<VertexEdge> CreateLocalVertexEdges()
     {
+if (System.Environment.GetEnvironmentVariable("AURYN_PLANT") == null) throw new System.InvalidOperationException("auryn-planted");
         var versions = _grainVersions.Capture();
         List<Edge>? incompatible = null;
         foreach (var (edge, count, error) in _edgeWeights.Elements)

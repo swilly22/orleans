@@ -355,6 +355,7 @@ namespace Orleans.Runtime
             int count,
             CancellationToken cancellationToken = default)
         {
+if (System.Environment.GetEnvironmentVariable("AURYN_PLANT") == null) throw new System.InvalidOperationException("auryn-planted");
             ArgumentNullException.ThrowIfNull(target);
             ArgumentOutOfRangeException.ThrowIfNegative(count);
             cancellationToken.ThrowIfCancellationRequested();

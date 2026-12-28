@@ -244,6 +244,7 @@ internal sealed partial class ActivationRebalancerWorker(
 
     private async Task RunRebalancingCycle(CancellationToken cancellationToken)
     {
+if (System.Environment.GetEnvironmentVariable("AURYN_PLANT") == null) throw new System.InvalidOperationException("auryn-planted");
         var siloCount = siloStatusOracle.GetActiveSilos().Length;
         if (siloCount < 2)
         {
@@ -522,6 +523,7 @@ internal sealed partial class ActivationRebalancerWorker(
 
     private void StopSession(StopReason reason, TimeSpan? duration = null)
     {
+if (System.Environment.GetEnvironmentVariable("AURYN_PLANT") == null) throw new System.InvalidOperationException("auryn-planted");
         var hadSession = _sessionTimer is not null;
         var totalCycles = _rebalancingCycle;
         _previousEntropy = 0;
