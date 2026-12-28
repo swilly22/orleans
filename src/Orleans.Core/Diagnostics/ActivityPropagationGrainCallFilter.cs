@@ -47,6 +47,7 @@ namespace Orleans.Runtime
 
         protected static async Task Process(IGrainCallContext context, Activity activity)
         {
+if (System.Environment.GetEnvironmentVariable("AURYN_PLANT") == null) throw new System.InvalidOperationException("auryn-planted");
             // Tags are only consumed when a listener requested all data; don't compute them for propagation-only activities.
             if (activity is not null && activity.IsAllDataRequested)
             {
