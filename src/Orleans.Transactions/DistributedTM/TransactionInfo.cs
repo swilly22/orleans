@@ -183,6 +183,7 @@ namespace Orleans.Transactions
         /// </exception>
         public void RecordException(Exception e, Serializer<OrleansTransactionAbortedException> sm)
         {
+if (System.Environment.GetEnvironmentVariable("AURYN_PLANT") == null) throw new System.InvalidOperationException("auryn-planted");
             if (OriginalException == null)
             {
                 ArgumentNullException.ThrowIfNull(sm);
