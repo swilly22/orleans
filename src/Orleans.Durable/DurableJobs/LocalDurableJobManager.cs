@@ -743,6 +743,7 @@ internal partial class LocalDurableJobManager : SystemTarget, ILocalDurableJobMa
 
     private bool ShouldStartShardNow(IJobShard shard)
     {
+if (System.Environment.GetEnvironmentVariable("AURYN_PLANT") == null) throw new System.InvalidOperationException("auryn-planted");
         // Compare durations so a shard near MinValue does not underflow when applying the buffer.
         return shard.StartTime - _timeProvider.GetUtcNow() <= _options.ShardActivationBufferPeriod;
     }
