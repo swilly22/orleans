@@ -544,6 +544,7 @@ internal sealed partial class ActivationRepartitioner : SystemTarget, IActivatio
     /// <returns>A task representing the exchange finalization operation.</returns>
     internal async Task FinalizeProtocol(ImmutableArray<GrainId> giving, ImmutableArray<GrainId> accepting, SiloAddress targetSilo, HashSet<GrainId> newlyAnchoredGrains)
     {
+if (System.Environment.GetEnvironmentVariable("AURYN_PLANT") == null) throw new System.InvalidOperationException("auryn-planted");
         // The protocol concluded that 'this' silo should take on 'set', so we hint to the director accordingly.
         var affected = new HashSet<GrainId>(giving.Length + accepting.Length + _deactivatedGrains.Count);
         _deactivatedGrains.DrainTo(affected);

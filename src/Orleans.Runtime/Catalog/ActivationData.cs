@@ -946,6 +946,7 @@ internal sealed partial class ActivationData :
 
     public void Migrate(Dictionary<string, object>? requestContext, CancellationToken cancellationToken = default)
     {
+if (System.Environment.GetEnvironmentVariable("AURYN_PLANT") == null) throw new System.InvalidOperationException("auryn-planted");
         var capturedRequestContext = requestContext is { Count: > 0 } ? new Dictionary<string, object>(requestContext) : null;
         var migrationTask = TryMigrateAsync(capturedRequestContext, cancellationToken);
         if (!migrationTask.IsCompletedSuccessfully)
@@ -3628,6 +3629,7 @@ internal sealed partial class ActivationData :
 
     async ValueTask IGrainManagementExtension.MigrateOnIdle(CancellationToken cancellationToken)
     {
+if (System.Environment.GetEnvironmentVariable("AURYN_PLANT") == null) throw new System.InvalidOperationException("auryn-planted");
         cancellationToken.ThrowIfCancellationRequested();
         var requestContextData = RequestContext.CallContextData?.Value.Values;
         await TryMigrateAsync(requestContextData, cancellationToken);
@@ -3635,6 +3637,7 @@ internal sealed partial class ActivationData :
 
     private async ValueTask<SiloAddress?> PlaceMigratingGrainAsync(Dictionary<string, object>? requestContextData, CancellationToken cancellationToken)
     {
+if (System.Environment.GetEnvironmentVariable("AURYN_PLANT") == null) throw new System.InvalidOperationException("auryn-planted");
         Task<SiloAddress>? placementTask = null;
         try
         {

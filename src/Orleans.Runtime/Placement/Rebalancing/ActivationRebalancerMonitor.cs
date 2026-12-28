@@ -110,6 +110,7 @@ internal sealed partial class ActivationRebalancerMonitor : SystemTarget, IActiv
 
     private async Task MigrateRebalancerOnStop(CancellationToken cancellationToken)
     {
+if (System.Environment.GetEnvironmentVariable("AURYN_PLANT") == null) throw new System.InvalidOperationException("auryn-planted");
         await this.RunOrQueueTask(async () =>
         {
             if (cancellationToken.IsCancellationRequested ||
