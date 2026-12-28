@@ -1,0 +1,32 @@
+# Auryn test impact (fork experiment): each test class's coverage, recorded one class per process.
+# One runner per suite of ci.yml's "Test" job (Provider=None); provider jobs and CodeGen run in full.
+
+[[runner]]
+name = "bvt"
+kind = "dotnet"
+projects = ["test/**/*Tests.csproj", "test/**/*Test.csproj"]
+query = "[(Provider=None)&(Suite=BVT)&(Area!=CodeGen)]"
+framework = "net10.0"
+build = false
+jobs = 4
+timeout = 1800
+
+[[runner]]
+name = "slowbvt"
+kind = "dotnet"
+projects = ["test/**/*Tests.csproj", "test/**/*Test.csproj"]
+query = "[(Provider=None)&(Suite=SlowBVT)&(Area!=CodeGen)]"
+framework = "net10.0"
+build = false
+jobs = 4
+timeout = 1800
+
+[[runner]]
+name = "functional"
+kind = "dotnet"
+projects = ["test/**/*Tests.csproj", "test/**/*Test.csproj"]
+query = "[(Provider=None)&(Suite=Functional)&(Area!=CodeGen)]"
+framework = "net10.0"
+build = false
+jobs = 4
+timeout = 1800

@@ -1,0 +1,49 @@
+name: TIA record (fork only)
+on:
+  push:
+    branches: [tia-cov]
+permissions: {}
+defaults:
+  run:
+    shell: bash
+jobs:
+  shard:
+    strategy:
+      fail-fast: false
+      matrix:
+        include: [{"name": "bvt-1", "runner": "bvt"}, {"name": "bvt-2", "runner": "bvt"}, {"name": "bvt-3", "runner": "bvt"}, {"name": "bvt-4", "runner": "bvt"}, {"name": "slowbvt-1", "runner": "slowbvt"}, {"name": "slowbvt-2", "runner": "slowbvt"}, {"name": "functional-1", "runner": "functional"}, {"name": "functional-2", "runner": "functional"}, {"name": "functional-3", "runner": "functional"}]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+          global-json-file: global.json
+      - name: Build
+        run: dotnet build Orleans.slnx -c Debug -nologo -v:q
+      - name: Auryn
+        env:
+          REF: feat/dotnet-query-filter
+        run: |
+          git clone -q --depth 1 -b "$REF" https://github.com/FalkorDB/Auryn "$RUNNER_TEMP/auryn-src"
+          python3 -m pip install -q --user uv
+          (cd "$RUNNER_TEMP/auryn-src" && ~/.local/bin/uv build --all-packages --wheel -q -o "$RUNNER_TEMP/w")
+          ~/.local/bin/uv venv -q "$RUNNER_TEMP/venv"
+          ~/.local/bin/uv pip install -q -p "$RUNNER_TEMP/venv" "$RUNNER_TEMP"/w/auryn_core-*.whl "$RUNNER_TEMP"/w/auryn_csharp-*.whl
+      - name: Record
+        env:
+          RUNNER_NAME_: ${{ matrix.runner }}
+          SHARD: ${{ matrix.name }}
+        run: |
+          AURYN_EMBED=0 "$RUNNER_TEMP/venv/bin/auryn" coverage collect --runner "$RUNNER_NAME_" --tests ".auryn-shards/$SHARD.txt" --save "$RUNNER_TEMP/rec/$SHARD"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rec-${{ matrix.name }}
+          path: ${{ runner.temp }}/rec/${{ matrix.name }}
+          retention-days: 5
