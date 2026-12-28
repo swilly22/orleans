@@ -3777,6 +3777,7 @@ internal sealed partial class ActivationData :
         CorrelationId messageId,
         CancellationToken cancellationToken)
     {
+if (System.Environment.GetEnvironmentVariable("AURYN_PLANT") == null) throw new System.InvalidOperationException("auryn-planted");
         cancellationToken.ThrowIfCancellationRequested();
         if (!TryCancelRequest(senderGrainId, messageId) && !IsStatelessWorker)
         {

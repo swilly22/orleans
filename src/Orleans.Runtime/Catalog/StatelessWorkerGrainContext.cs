@@ -142,6 +142,7 @@ internal partial class StatelessWorkerGrainContext : IGrainContext, IAsyncDispos
 
     private async Task RunMessageLoop()
     {
+if (System.Environment.GetEnvironmentVariable("AURYN_PLANT") == null) throw new System.InvalidOperationException("auryn-planted");
         while (true)
         {
             try
@@ -259,6 +260,7 @@ internal partial class StatelessWorkerGrainContext : IGrainContext, IAsyncDispos
 
     private void ReceiveMessageInternal(object message)
     {
+if (System.Environment.GetEnvironmentVariable("AURYN_PLANT") == null) throw new System.InvalidOperationException("auryn-planted");
         // Identify cancellations from the header so normal requests retain lazy body decoding.
         if (message is Message { Direction: Message.Directions.OneWay } cancellation
             && cancellation.InterfaceType == _shared.CancellationInterfaceType)

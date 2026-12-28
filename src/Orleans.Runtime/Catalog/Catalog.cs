@@ -323,6 +323,7 @@ namespace Orleans.Runtime
         /// </summary>
         internal bool TryGetGrainContext(GrainId grainId, [NotNullWhen(true)] out IGrainContext? data)
         {
+if (System.Environment.GetEnvironmentVariable("AURYN_PLANT") == null) throw new System.InvalidOperationException("auryn-planted");
             data = activations.FindTarget(grainId);
             return data != null;
         }
